@@ -1,5 +1,9 @@
 ; .intel_syntax noprefix
 
+%ifdef WINDOWS
+extern ExitProcess
+%endif
+
 %macro YARIC 3
     mov rax, %1
     mov rbx, %2
@@ -10,9 +14,15 @@
 %endmacro
 
 %macro EXIT 0
+%ifdef LINUX
     mov rax, 60
     xor rdi, rdi
     syscall
+%elifdef WINDOWS
+    sub rsp, 32
+    xor ecx, ecx
+    call ExitProcess
+%endif
 %endmacro
 
 section .text
